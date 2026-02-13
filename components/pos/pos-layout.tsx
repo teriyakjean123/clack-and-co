@@ -1,0 +1,94 @@
+"use client"
+
+import { useState, useCallback } from "react"
+import { Product } from "@prisma/client"
+import { ProductGrid } from "@/components/pos/product-grid"
+import { CartSidebar } from "@/components/pos/cart-sidebar"
+import { CartItem } from "@/types/pos-types"
+
+interface POSLayoutProps {
+  initialProducts: Product[]
+}
+
+export function POSLayout({ initialProducts }: POSLayoutProps) {
+  const [cart, setCart] = useState<CartItem[]>([])
+  const [isCheckingOut, setIsCheckingOut] = useState(false)
+
+  const addToCart = useCallback((product: Product) => {
+    setCart((prev) => {
+      const existing = prev.find((item) => item.id === product.id)
+      if (existing) {
+        return prev.map((item) =>
+          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+        )
+      }
+      return [...prev, { ...product, quantity: 1 }]
+    })
+  }, [])
+
+  const updateQuantity = useCallback((id: number, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) => (item.id === id ? { ...item, quantity: item.quantity + delta } : item))
+        .filter((item) => item.quantity > 0)
+    )
+  }, [])
+
+  const removeItem = useCallback((id: number) => {
+    setCart((prev) => prev.filter((item) => item.id !== id))
+  }, [])
+
+  // --- UPDATED CHECKOUT LOGIC ---
+  const handleCheckout = async () => {
+    if (cart.length === 0) return
+    setIsCheckingOut(true)
+
+    try {
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0)
+      const tax = subtotal * 0.12 // Corrected to 12% PH VAT
+      const total = subtotal + tax
+
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cart, total }),
+      })
+
+      const result = await response.json()
+
+      if (result.success) {
+        alert("✅ BUILD FINALIZED! Inventory updated in PostgreSQL.")
+        setCart([])
+        window.location.reload() // Refreshes to show updated stock counts
+      } else {
+        alert(`❌ Checkout failed: ${result.error}`)
+      }
+    } catch (error) {
+      console.error(error)
+      alert("Error: Switch Terminal server is unreachable.")
+    } finally {
+      setIsCheckingOut(false)
+    }
+  }
+
+  return (
+    <main className="flex h-screen w-full overflow-hidden bg-slate-50">
+      <div className="flex-[7] overflow-hidden border-r border-slate-200">
+        <ProductGrid 
+          products={initialProducts} 
+          onAddToCart={addToCart} 
+        />
+      </div>
+
+      <div className="flex-[3] overflow-hidden bg-white">
+        <CartSidebar 
+          items={cart} 
+          onUpdateQuantity={updateQuantity} 
+          onRemove={removeItem}
+          onCheckout={handleCheckout}
+          isProcessing={isCheckingOut} 
+        />
+      </div>
+    </main>
+  )
+}
