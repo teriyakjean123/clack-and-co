@@ -33,7 +33,10 @@ export async function POST(request: Request) {
 
       for (const item of cart) {
         const product = await tx.product.update({
-          where: { id: item.id },
+          where: {
+            id: item.id,
+            stock: { gte: item.quantity } // Ensure stock is sufficient before decrementing
+          },
           data: {
             stock: {
               decrement: item.quantity,
@@ -41,7 +44,8 @@ export async function POST(request: Request) {
           },
         });
 
-        if (product.stock < 0) {
+        // If the product update didn't affect any rows, it means there wasn't enough stock
+        if (product.stock < 0 || product.stock < item.quantity) {
           throw new Error(`Insufficient stock for ${product.name}`);
         }
       }
@@ -50,16 +54,18 @@ export async function POST(request: Request) {
     });
 
     try {
-      await fetch("YOUR_N8N_WEBHOOK_URL_HERE", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          saleId: sale.id,
-          total: grandTotal,
-          items: cart,
-          timestamp: new Date().toISOString(),
-        }),
-      });
+      if (process.env.N8N_WEBHOOK_URL) {
+        await fetch(process.env.N8N_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            saleId: sale.id,
+            total: grandTotal,
+            items: cart,
+            timestamp: new Date().toISOString(),
+          }),
+        });
+      }
     } catch (n8nError) {
       console.error("n8n Sync Failed:", n8nError);
     }

@@ -1,10 +1,11 @@
 import { Product } from "@prisma/client"
 import { Plus, Search, Grid } from "lucide-react"
 import { useState } from "react"
+import { TransformedProduct } from "@/types/pos-types"
 
 interface ProductGridProps {
-  products: Product[]
-  onAddToCart: (product: Product) => void
+  products: TransformedProduct[]
+  onAddToCart: (product: TransformedProduct) => void
 }
 
 export function ProductGrid({ products, onAddToCart }: ProductGridProps) {

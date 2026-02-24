@@ -67,6 +67,7 @@ async function main() {
   })
 
   console.log('✅ Seeding finished. The Analog Desk is ready for the PH market!')
+  console.log('⚠️  Remember to set your N8N_WEBHOOK_URL environment variable for external integrations')
 }
 
 main()

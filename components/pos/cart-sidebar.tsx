@@ -1,4 +1,5 @@
 import { Trash2, Plus, Minus, ShoppingCart, Loader2, ShieldCheck } from "lucide-react"
+// No changes needed here as CartItem type is already imported and used correctly
 import { CartItem } from "@/types/pos-types"
 
 interface CartSidebarProps {
