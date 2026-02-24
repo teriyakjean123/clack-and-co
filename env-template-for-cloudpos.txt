@@ -1,0 +1,7 @@
+# Database connection string
+# Format: postgresql://username:password@host:port/database?schema=public
+DATABASE_URL="postgresql://username:password@localhost:5432/cloud_pos_db?schema=public"
+
+# n8n webhook URL for external integrations (optional)
+# If not provided, the webhook integration will be skipped
+N8N_WEBHOOK_URL="your_n8n_webhook_url_here"
