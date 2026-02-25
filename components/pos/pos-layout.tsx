@@ -74,15 +74,19 @@ export function POSLayout({ initialProducts }: POSLayoutProps) {
   }
 
   return (
-    <main className="flex h-screen w-full overflow-hidden bg-slate-50">
-      <div className="flex-[7] overflow-hidden border-r border-slate-200">
+    // 1. Added dark:bg-slate-950 to the main wrapper
+    <main className="flex h-screen w-full overflow-hidden bg-slate-50 transition-colors dark:bg-slate-950">
+      
+      {/* 2. Added dark:border-slate-800 to the grid container */}
+      <div className="flex-[7] overflow-hidden border-r border-slate-200 transition-colors dark:border-slate-800">
         <ProductGrid 
           products={initialProducts} 
           onAddToCart={addToCart} 
         />
       </div>
 
-      <div className="flex-[3] overflow-hidden bg-white">
+      {/* 3. Added dark:bg-slate-900 to the cart sidebar container */}
+      <div className="flex-[3] overflow-hidden bg-white transition-colors dark:bg-slate-900">
         <CartSidebar 
           items={cart} 
           onUpdateQuantity={updateQuantity} 
